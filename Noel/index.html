@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giáng Sinh Vui Vẻ 2025</title>
+    <link href="fonts.googleapis.com" rel="stylesheet">
+    <style>
+        :root { --bg-color: #061d12; }
+        body {
+            margin: 0; padding: 0; background: var(--bg-color); color: white;
+            font-family: 'Mountains of Christmas', cursive; overflow: hidden;
+            display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; text-align: center;
+        }
+        canvas#snow { position: fixed; top: 0; left: 0; pointer-events: none; z-index: 100; }
+        .decoration { position: fixed; font-size: 60px; z-index: -1; }
+        .santa { top: 20px; left: 20px; }
+        .snowman { bottom: 20px; right: 20px; }
+
+        .gift-container { display: flex; gap: 20px; justify-content: center; }
+        .gift-box {
+            width: 130px; height: 130px; display: flex; align-items: center; justify-content: center;
+            border-radius: 15px; font-size: 40px; cursor: pointer; border: 4px solid white;
+            box-shadow: 0 0 15px rgba(255,255,255,0.3); animation: bounce 1.5s infinite;
+            flex-direction: column;
+        }
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+        
+        .quiz-container { background: rgba(255, 255, 255, 0.95); padding: 25px; border-radius: 20px; color: #d42426; max-width: 550px; width: 90%; box-shadow: 0 0 30px gold; }
+        .btn-ans {
+            display: block; width: 100%; padding: 10px; margin: 8px 0;
+            background: #2e7d32; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 18px;
+            text-align: left; padding-left: 15px; transition: 0.2s;
+        }
+        .btn-ans:hover { background: #d42426; }
+        .hidden { display: none !important; }
+        .cow-img { font-size: 120px; margin-top: 10px; animation: swing 2s infinite ease-in-out; }
+        @keyframes swing { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(10deg); } }
+    </style>
+</head>
+<body>
+    <canvas id="snow"></canvas>
+    <div class="decoration santa">🎅</div>
+    <div class="decoration snowman">☃️</div>
+
+    <h1 id="title">Chọn hộp quà nhạc để bắt đầu!</h1>
+
+    <!-- MÀN HÌNH 1: CHỌN NHẠC -->
+    <div id="step1" class="gift-container">
+        <div class="gift-box" style="background: #e53935;" onclick="startApp('jingle.mp3')">🎁<br><small style="font-size:12px">Jingle</small></div>
+        <div class="gift-box" style="background: #1e88e5;" onclick="startApp('phonk.mp3')">🎁<br><small style="font-size:12px">Phonk</small></div>
+        <div class="gift-box" style="background: #ffeb3b; color: black;" onclick="startApp('reallife.mp3')">🎁<br><small style="font-size:12px">Real Life</small></div>
+    </div>
+
+    <!-- MÀN HÌNH 2: CÂY THÔNG -->
+    <div id="step-tree" class="hidden">
+        <div style="font-size: 150px; cursor: pointer;" onclick="showQuiz()">🎄</div>
+        <h2>BẤM VÀO CÂY THÔNG ĐỂ GIẢI ĐỐ!</h2>
+    </div>
+
+    <!-- MÀN HÌNH 3: CÂU HỎI -->
+    <div id="step-quiz" class="hidden">
+        <div class="quiz-container">
+            <p id="quiz-info" style="font-weight: bold; color: #555;"></p>
+            <h2 id="quiz-question" style="font-size: 22px;"></h2>
+            <button class="btn-ans" id="ans-a" onclick="check('a')"></button>
+            <button class="btn-ans" id="ans-b" onclick="check('b')"></button>
+            <button class="btn-ans" id="ans-c" onclick="check('c')"></button>
+            <button class="btn-ans" id="ans-d" onclick="check('d')"></button>
+        </div>
+    </div>
+
+    <!-- MÀN HÌNH CUỐI -->
+    <div id="final-screen" class="hidden">
+        <!-- Thay đổi dòng chữ tại đây -->
+        <h1 style="font-size: 100px; color: #ffeb3b; text-shadow: 4px 4px 15px #000; margin-bottom:0;">+ 1 con bò</h1>
+        <div class="cow-img">🐄</div>
+    </div>
+
+    <audio id="bg-music" loop></audio>
+
+    <script>
+        const audio = document.getElementById('bg-music');
+        let currentIdx = 0;
+
+        const questions = [
+            // 7 Câu Hóa học
+            { q: "Hóa học: Oxit nào sau đây là oxit lưỡng tính?", a: "a) CaO", b: "b) Al2O3", c: "c) SO2", d: "d) Na2O", r: "b" },
+            { q: "Hóa học: Kim loại nào tác dụng được với dung dịch HCl?", a: "a) Cu", b: "b) Ag", c: "c) Fe", d: "d) Au", r: "c" },
+            { q: "Hóa học: Công thức của axit sunfuric đặc là?", a: "a) HCl", b: "b) HNO3", c: "c) H2SO4", d: "d) H3PO4", r: "c" },
+            { q: "Hóa học: Khí nào nhẹ nhất trong các khí sau?", a: "a) O2", b: "b) H2", c: "c) CO2", d: "d) N2", r: "b" },
+            { q: "Hóa học: Hiện tượng sắt bị gỉ trong không khí ẩm là?", a: "a) Sự oxy hóa", b: "b) Sự khử", c: "c) Sự ngưng tụ", d: "d) Sự hòa tan", r: "a" },
+            { q: "Hóa học: Dung dịch làm quỳ tím hóa xanh là?", a: "a) NaOH", b: "b) HCl", c: "c) NaCl", d: "d) H2O", r: "a" },
+            { q: "Hóa học: Thành phần chính của đá vôi là gì?", a: "a) CaSO4", b: "b) CaCO3", c: "c) CaO", d: "d) CaCl2", r: "b" },
+            // 2 Câu Tiếng Anh
+            { q: "English: Choose the synonym of 'Enormous'.", a: "a) Tiny", b: "b) Huge", c: "c) Small", d: "d) Weak", r: "b" },
+            { q: "English: I ______ a student 5 years ago.", a: "a) am", b: "b) is", c: "c) were", d: "d) was", r: "d" },
+            // 2 Câu Toán 9 Đường Tròn
+            { q: "Toán 9: Số điểm chung của đường thẳng và đường tròn khi d < R là?", a: "a) 0", b: "b) 1", c: "c) 2", d: "d) Vô số", r: "c" },
+            { q: "Toán 9: Góc nội tiếp chắn nửa đường tròn có số đo bằng?", a: "a) 45 độ", b: "b) 60 độ", c: "c) 90 độ", d: "d) 180 độ", r: "c" },
+            // 1 Lý, 1 Sinh
+            { q: "Vật Lý: Đơn vị của điện trở là gì?", a: "a) Ampe (A)", b: "b) Vôn (V)", c: "c) Ôm (Ω)", d: "d) Watt (W)", r: "c" },
+            { q: "Sinh học: Bào quan nào được coi là 'nhà máy năng lượng' của tế bào?", a: "a) Nhân", b: "b) Ty thể", c: "c) Lưới nội chất", d: "d) Ribôxôm", r: "b" },
+            // 1 Hóa siêu khó
+            { q: "Hóa Khó: Hợp chất nào có tên gọi là Thạch cao nung?", a: "a) CaSO4.2H2O", b: "b) CaSO4.0,5H2O", c: "c) CaSO4", d: "d) CaO", r: "b" },
+            // Câu cuối
+            { q: "BẠN LÀ GAY ĐÚNG KHÔNG?", a: "a) Yes", b: "b) Đúng", c: "c) Chọn đáp án b", d: "d) Cả 3 trên", r: "ANY" }
+        ];
+
+        function startApp(file) {
+            audio.src = file;
+            audio.play();
+            currentIdx = 0;
+            document.getElementById('step1').classList.add('hidden');
+            document.getElementById('step-tree').classList.remove('hidden');
+            document.getElementById('title').innerText = "Chào mừng tới thử thách Giáng Sinh 2025!";
+        }
+
+        function showQuiz() {
+            document.getElementById('step-tree').classList.add('hidden');
+            document.getElementById('step-quiz').classList.remove('hidden');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const data = questions[currentIdx];
+            document.getElementById('quiz-info').innerText = `Câu hỏi ${currentIdx + 1}/${questions.length}`;
+            document.getElementById('quiz-question').innerText = data.q;
+            document.getElementById('ans-a').innerText = data.a;
+            document.getElementById('ans-b').innerText = data.b;
+            document.getElementById('ans-c').innerText = data.c;
+            document.getElementById('ans-d').innerText = data.d;
+        }
+
+        function check(choice) {
+            const data = questions[currentIdx];
+            
+            if (currentIdx === questions.length - 1) {
+                finish();
+                return;
+            }
+
+            if (choice === data.r) {
+                currentIdx++;
+                loadQuestion();
+            } else {
+                alert("BẠN ĐÃ SAI RỒI! Hãy chọn nhạc để bắt đầu lại.");
+                resetToStart();
+            }
+        }
+
+        function resetToStart() {
+            audio.pause();
+            document.getElementById('step-quiz').classList.add('hidden');
+            document.getElementById('step-tree').classList.add('hidden');
+            document.getElementById('step1').classList.remove('hidden');
+            document.getElementById('title').innerText = "Chọn lại nhạc để chơi lại!";
+        }
+
+        function finish() {
+            document.getElementById('step-quiz').classList.add('hidden');
+            document.getElementById('final-screen').classList.remove('hidden');
+            // Nền cầu vồng rực rỡ
+            document.body.style.background = "linear-gradient(45deg, #ff0000, #ff7f00, #ffff00, #00ff00, #0000ff, #4b0082, #8b00ff)";
+        }
+
+        // Tuyết rơi
+        const canvas = document.getElementById('snow');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+        const p = Array.from({ length: 150 }, () => ({ x: Math.random()*canvas.width, y: Math.random()*canvas.height, r: Math.random()*4+1 }));
+        function draw() {
+            ctx.clearRect(0,0,canvas.width, canvas.height); ctx.fillStyle = "white"; ctx.beginPath();
+            p.forEach(s => { ctx.moveTo(s.x, s.y); ctx.arc(s.x, s.y, s.r, 0, Math.PI*2); s.y += 1.5; if(s.y > canvas.height) s.y = -10; });
+            ctx.fill(); requestAnimationFrame(draw);
+        }
+        draw();
+    </script>
+</body>
+</html>
+
+
